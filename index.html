@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiếu học tập Tin học 12 - Bài 9: Tạo danh sách, bảng</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro cho nội dung rõ nét, Dancing Script cho chữ nghệ thuật GV, JetBrains Mono cho mã HTML -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Dancing+Script:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy: #082B62;
+      --blue: #075AA4;
+      --cyan: #62D6E8;
+      --teal: #008C89;
+      --orange: #F58A13;
+      --green: #579B16;
+      --cream: #F8F6EF;
+      --charcoal: #242424;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Chữ nghệ thuật GV. Nguyễn Tiên */
+    .artistic-teacher {
+      font-family: 'Dancing Script', cursive;
+      letter-spacing: 0.5px;
+    }
+
+    /* Mã HTML */
+    .code-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Hiệu ứng nền Paper Cut Art nhiều lớp */
+    .paper-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Watermark chìm mờ "Nguyen Tien" xoay chéo lặp lưới */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'%3E%3Ctext x='20' y='80' fill='%23082B62' font-family='Be Vietnam Pro, sans-serif' font-size='15' font-weight='700' transform='rotate(-25 110 70)'%3ENguyen Tien%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Hiệu ứng đổ bóng cắt giấy nhiều tầng (Layered Paper Art) */
+    .paper-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      position: relative;
+      box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.9) inset,
+        0 6px 0 rgba(8, 43, 98, 0.08),
+        0 14px 28px -6px rgba(8, 43, 98, 0.16),
+        0 4px 10px -2px rgba(0, 0, 0, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .paper-layer-stack {
+      position: relative;
+    }
+    .paper-layer-stack::before,
+    .paper-layer-stack::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      z-index: -1;
+      transition: transform 0.3s ease;
+    }
+    .paper-layer-stack::before {
+      background: #62D6E8;
+      transform: translate(-6px, 7px) rotate(-0.6deg);
+      box-shadow: 0 8px 18px rgba(8, 43, 98, 0.12);
+    }
+    .paper-layer-stack::after {
+      background: #075AA4;
+      transform: translate(6px, 11px) rotate(0.6deg);
+      opacity: 0.22;
+    }
+
+    /* Chữ nổi 3D (3D Embossed Typography) */
+    .embossed-title {
+      color: var(--navy);
+      text-shadow:
+        0 1px 0 #1b4d9c,
+        0 2px 0 #133c7d,
+        0 3px 0 #0a2859,
+        0 5px 10px rgba(8, 43, 98, 0.28);
+    }
+
+    .embossed-badge {
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.22),
+        0 6px 12px rgba(8, 43, 98, 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    /* Nút bấm cắt giấy 3D */
+    .paper-btn {
+      position: relative;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.25),
+        0 8px 16px rgba(8, 43, 98, 0.2),
+        0 1px 0 rgba(255, 255, 255, 0.4) inset;
+      cursor: pointer;
+    }
+    .paper-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.25),
+        0 12px 20px rgba(8, 43, 98, 0.25),
+        0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    }
+    .paper-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.25),
+        0 3px 6px rgba(8, 43, 98, 0.15);
+    }
+    .paper-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(45%);
+      transform: none;
+    }
+
+    /* Thẻ chọn phương án cắt giấy */
+    .option-card {
+      background: #FFFFFF;
+      border: 2px solid #E2DFD5;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 #D6D2C4, 0 5px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .option-card:hover:not(.locked) {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #075AA4, 0 8px 16px rgba(7, 90, 164, 0.15);
+    }
+    .option-card.correct {
+      background: #EEF8E6 !important;
+      border-color: #579B16 !important;
+      box-shadow: 0 4px 0 #579B16, 0 8px 18px rgba(87, 155, 22, 0.22) !important;
+    }
+    .option-card.wrong {
+      background: #FEECEC !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 4px 0 #DC2626, 0 8px 18px rgba(220, 38, 38, 0.2) !important;
+    }
+    .option-card.locked {
+      cursor: default;
+    }
+
+    /* Hoạt ảnh mô hình thu nhỏ 3D */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .miniature-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pháo giấy chúc mừng */
+    .confetti-piece {
+      position: fixed;
+      width: 11px;
+      height: 16px;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      border-radius: 2px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#62D6E8] selection:text-[#082B62]">
+
+  <!-- LỚP TRANG TRÍ PAPER CUT ART NỀN -->
+  <div class="paper-bg-layer" aria-hidden="true">
+    <!-- Lớp giấy cắt góc trên trái -->
+    <svg class="absolute -top-12 -left-12 w-72 h-72 sm:w-96 sm:h-96 opacity-90" viewBox="0 0 400 400" fill="none">
+      <path d="M0 0H340C290 95 210 120 140 190C70 260 40 310 0 360V0Z" fill="#62D6E8" fill-opacity="0.28"/>
+      <path d="M0 0H260C220 75 150 95 95 150C40 205 25 250 0 290V0Z" fill="#075AA4" fill-opacity="0.18"/>
+      <path d="M0 0H180C150 50 100 65 65 100C30 135 18 170 0 200V0Z" fill="#082B62" fill-opacity="0.14"/>
+    </svg>
+
+    <!-- Lớp giấy cắt góc dưới phải -->
+    <svg class="absolute -bottom-16 -right-16 w-80 h-80 sm:w-[28rem] sm:h-[28rem] opacity-90" viewBox="0 0 400 400" fill="none">
+      <path d="M400 400H60C110 305 190 280 260 210C330 140 360 90 400 40V400Z" fill="#F58A13" fill-opacity="0.18"/>
+      <path d="M400 400H140C180 325 250 305 305 250C360 195 375 150 400 110V400Z" fill="#008C89" fill-opacity="0.18"/>
+      <path d="M400 400H220C250 350 300 335 335 300C370 265 382 230 400 200V400Z" fill="#579B16" fill-opacity="0.18"/>
+    </svg>
+
+    <!-- Đường sóng giấy cắt ngang nhẹ -->
+    <svg class="absolute top-1/3 left-0 w-full opacity-25" viewBox="0 0 1440 120" fill="none" preserveAspectRatio="none">
+      <path d="M0 60C240 10 480 110 720 60C960 10 1200 110 1440 60V120H0V60Z" fill="#62D6E8" fill-opacity="0.35"/>
+    </svg>
+  </div>
+
+  <!-- LỚP CHỮ CHÌM MỜ "Nguyen Tien" XOAY CHÉO -->
+  <div class="watermark-layer" aria-hidden="true"></div>
+
+  <!-- HEADER CỐ ĐỊNH XUYÊN SUỐT -->
+  <header class="sticky top-0 z-40 w-full bg-[#F8F6EF]/95 backdrop-blur-md border-b-2 border-[#62D6E8] shadow-[0_4px_14px_rgba(8,43,98,0.1)]">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Góc trái trên: TIN HỌC 12 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-[#075AA4] text-white font-extrabold text-xs sm:text-sm tracking-wide embossed-badge border border-[#62D6E8]">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#62D6E8]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2h-5l2 3v1H9v-1l2-3H6a2 2 0 01-2-2V5zm2 0v10h12V5H6z"/>
+          </svg>
+          TIN HỌC 12
+        </span>
+      </div>
+
+      <!-- Giữa trên: TRƯỜNG THPT LONG HẢI - PHƯỚC TỈNH -->
+      <div class="text-center px-1 flex-1 min-w-0">
+        <p class="text-[11px] sm:text-sm md:text-base font-black text-[#082B62] uppercase tracking-tight leading-tight truncate sm:whitespace-normal">
+          TRƯỜNG THPT LONG HẢI - PHƯỚC TỈNH
+        </p>
+      </div>
+
+      <!-- Góc phải trên: GV. Nguyễn Tiên (chữ nghệ thuật) -->
+      <div class="shrink-0">
+        <div class="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-xl bg-gradient-to-r from-[#082B62] to-[#008C89] text-white border border-[#62D6E8] embossed-badge">
+          <span class="artistic-teacher text-base sm:text-xl md:text-2xl text-[#62D6E8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+            GV. Nguyễn Tiên
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh phụ hiển thị Số lượt làm bài xuyên suốt toàn giao diện -->
+    <div class="bg-[#082B62] text-white text-xs sm:text-sm py-1 px-3 sm:px-6 border-t border-[#62D6E8]/40">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#62D6E8] animate-pulse"></span>
+          <span class="font-semibold text-[#F8F6EF]">BÀI 9. TẠO DANH SÁCH, BẢNG</span>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="header-student-tag" class="hidden text-[#62D6E8] font-semibold"></span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F58A13] text-white font-extrabold text-xs shadow-sm">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Số lượt làm bài: <span id="attempt-counter-top" class="underline decoration-2">1</span>
+          </span>
+          <button
+            type="button"
+            onclick="window.openSheetConfigModal && window.openSheetConfigModal()"
+            title="Cấu hình Google Sheet lưu điểm"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#075AA4] hover:bg-[#008C89] text-[#F8F6EF] border border-[#62D6E8]/60 text-xs font-bold transition cursor-pointer"
+          >
+            <span>⚙️</span>
+            <span class="hidden sm:inline">Google Sheet</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-9">
+
+    <!-- ==================== MÀN HÌNH 1: NHẬP THÔNG TIN (KHÔNG CÓ HƯỚNG DẪN) ==================== -->
+    <section id="screen-intro" class="animate-pop-in">
+      <div class="paper-layer-stack max-w-2xl mx-auto">
+        <div class="paper-card p-6 sm:p-10 bg-[#FFFFFF] border-t-8 border-[#075AA4]">
+          <!-- Minh họa mô hình thu nhỏ 3D (3D Miniature Illustration) -->
+          <div class="flex justify-center mb-5">
+            <div class="relative inline-flex items-center justify-center p-3 rounded-2xl bg-[#F8F6EF] border-2 border-[#62D6E8] shadow-[0_6px_0_#075AA4] miniature-float">
+              <svg class="w-24 h-20 sm:w-28 sm:h-24" viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lớp bóng giấy -->
+                <rect x="18" y="20" width="104" height="74" rx="10" fill="#082B62" fill-opacity="0.18"/>
+                <!-- Khung bảng HTML 3D thu nhỏ -->
+                <rect x="14" y="14" width="104" height="74" rx="10" fill="#FFFFFF" stroke="#075AA4" stroke-width="3"/>
+                <path d="M14 24C14 18.4772 18.4772 14 24 14H108C113.523 14 118 18.4772 118 24V34H14V24Z" fill="#075AA4"/>
+                <circle cx="24" cy="24" r="3" fill="#F58A13"/>
+                <circle cx="33" cy="24" r="3" fill="#62D6E8"/>
+                <circle cx="42" cy="24" r="3" fill="#579B16"/>
+                <!-- Các ô bảng cắt giấy -->
+                <rect x="24" y="42" width="38" height="14" rx="3" fill="#008C89"/>
+                <rect x="68" y="42" width="40" height="14" rx="3" fill="#62D6E8"/>
+                <rect x="24" y="62" width="38" height="14" rx="3" fill="#F8F6EF" stroke="#008C89" stroke-width="2"/>
+                <rect x="68" y="62" width="40" height="14" rx="3" fill="#F8F6EF" stroke="#F58A13" stroke-width="2"/>
+                <!-- Thẻ badge nhỏ nổi -->
+                <rect x="86" y="4" width="44" height="20" rx="6" fill="#F58A13" stroke="#FFFFFF" stroke-width="2"/>
+                <text x="108" y="17" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">&lt;table&gt;</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Tiêu đề chính 3D Embossed -->
+          <div class="text-center mb-7">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#008C89] text-white text-xs sm:text-sm font-bold tracking-wider uppercase mb-2.5 embossed-badge">
+              Phiếu Học Tập Tương Tác
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-snug embossed-title">
+              TIN HỌC 12 - BÀI 9
+            </h1>
+            <p class="mt-1.5 text-lg sm:text-2xl font-extrabold text-[#075AA4]">
+              TẠO DANH SÁCH, BẢNG
+            </p>
+          </div>
+
+          <!-- Biểu mẫu nhập Họ tên và Lớp trên cùng 1 hàng -->
+          <form id="start-form" class="space-y-4 sm:space-y-5" novalidate>
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#F8F6EF] border-2 border-[#62D6E8] shadow-[0_4px_0_#62D6E8]">
+              <div class="flex flex-row gap-2.5 sm:gap-3 items-end">
+                <div class="w-[68%] min-w-0">
+                  <label for="student-name" class="block text-xs sm:text-base font-extrabold text-[#082B62] mb-1.5 truncate">
+                    Họ và tên học sinh <span class="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="student-name"
+                    required
+                    placeholder="Nguyễn Văn An"
+                    class="w-full px-3 sm:px-4 py-3 rounded-xl bg-white border-2 border-[#075AA4]/40 focus:border-[#075AA4] focus:outline-none text-sm sm:text-base font-semibold text-[#242424] shadow-inner transition"
+                  />
+                </div>
+
+                <div class="w-[32%] min-w-0">
+                  <label for="student-class" class="block text-xs sm:text-base font-extrabold text-[#082B62] mb-1.5 truncate">
+                    Lớp <span class="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="student-class"
+                    required
+                    placeholder="12A1"
+                    class="w-full px-3 sm:px-4 py-3 rounded-xl bg-white border-2 border-[#075AA4]/40 focus:border-[#075AA4] focus:outline-none text-sm sm:text-base font-semibold text-[#242424] shadow-inner transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Thông báo lỗi nhập liệu thay cho alert() -->
+              <div id="form-error" class="hidden mt-3 p-3 rounded-xl bg-red-100 border border-red-400 text-red-700 text-sm font-bold flex items-center gap-2">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <span id="form-error-text">Vui lòng nhập đầy đủ Họ và tên và Lớp trước khi bắt đầu!</span>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-bold text-[#008C89] flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-[#008C89]/10 border border-[#008C89]/30">
+                  Lượt hiện tại: #<span id="intro-attempt-num">1</span>
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                id="btn-start-quiz"
+                class="relative z-20 w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#075AA4] to-[#082B62] text-white text-base sm:text-lg font-extrabold tracking-wide uppercase paper-btn flex items-center justify-center gap-2.5"
+              >
+                <span>BẮT ĐẦU LÀM BÀI</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 2: LÀM BÀI TỪNG CÂU ==================== -->
+    <section id="screen-quiz" class="hidden space-y-5">
+      <!-- Bảng thống kê Card-based Infographic -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <!-- Thẻ 1: Tiến độ -->
+        <div class="p-3 rounded-2xl bg-white border-l-4 border-[#075AA4] shadow-[0_4px_0_rgba(7,90,164,0.2)] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#075AA4]/15 text-[#075AA4] flex items-center justify-center font-black shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">Hoàn thành</p>
+            <p class="text-base sm:text-lg font-black text-[#082B62]"><span id="stat-done">0</span>/18</p>
+          </div>
+        </div>
+
+        <!-- Thẻ 2: Số câu đúng -->
+        <div class="p-3 rounded-2xl bg-white border-l-4 border-[#579B16] shadow-[0_4px_0_rgba(87,155,22,0.2)] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#579B16]/15 text-[#579B16] flex items-center justify-center font-black shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">Làm đúng</p>
+            <p class="text-base sm:text-lg font-black text-[#579B16]" id="stat-correct">0</p>
+          </div>
+        </div>
+
+        <!-- Thẻ 3: Số câu sai -->
+        <div class="p-3 rounded-2xl bg-white border-l-4 border-[#F58A13] shadow-[0_4px_0_rgba(245,138,19,0.2)] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#F58A13]/15 text-[#F58A13] flex items-center justify-center font-black shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">Làm sai</p>
+            <p class="text-base sm:text-lg font-black text-[#dc2626]" id="stat-wrong">0</p>
+          </div>
+        </div>
+
+        <!-- Thẻ 4: Học sinh & Lượt -->
+        <div class="p-3 rounded-2xl bg-white border-l-4 border-[#008C89] shadow-[0_4px_0_rgba(0,140,137,0.2)] flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#008C89]/15 text-[#008C89] flex items-center justify-center font-black shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase text-gray-500 truncate" id="quiz-student-info">Học sinh</p>
+            <p class="text-sm sm:text-base font-black text-[#008C89]">Lượt #<span id="quiz-attempt-num">1</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh tiến trình cắt giấy -->
+      <div class="w-full h-3.5 bg-white rounded-full p-0.5 border border-[#62D6E8] shadow-inner overflow-hidden">
+        <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#075AA4] via-[#008C89] to-[#579B16] transition-all duration-300" style="width: 5.5%;"></div>
+      </div>
+
+      <!-- THẺ CÂU HỎI CHÍNH (PHA MÀU NỀN ĐA DẠNG THEO TỪNG CÂU) -->
+      <div id="question-wrapper" class="paper-layer-stack">
+        <div id="question-card" class="paper-card p-5 sm:p-8 transition-colors duration-300">
+          <!-- Dải thông tin đầu thẻ câu hỏi -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-dashed border-[#082B62]/15">
+            <div class="flex items-center gap-2">
+              <span id="q-number-badge" class="px-3.5 py-1.5 rounded-xl bg-[#082B62] text-white font-black text-sm sm:text-base embossed-badge">
+                Câu 1 / 18
+              </span>
+              <span id="q-part-badge" class="px-3 py-1 rounded-xl bg-[#008C89] text-white font-bold text-xs sm:text-sm embossed-badge">
+                Phần I: Trắc nghiệm nhiều lựa chọn
+              </span>
+            </div>
+
+            <!-- Nhãn GV. Nguyễn Tiên hiển thị xuyên suốt trong thẻ câu hỏi -->
+            <span class="artistic-teacher text-lg sm:text-xl text-[#075AA4] font-bold px-2.5 py-0.5 rounded-lg bg-white/80 border border-[#62D6E8]">
+              GV. Nguyễn Tiên
+            </span>
+          </div>
+
+          <!-- Nội dung câu hỏi -->
+          <div id="question-content" class="space-y-4">
+            <!-- Nội dung câu hỏi + code block (nếu có) sẽ được render tại đây -->
+          </div>
+
+          <!-- Vùng phương án trả lời -->
+          <div id="options-container" class="mt-5 space-y-3">
+            <!-- Phương án A, B, C, D hoặc 4 ý Đúng/Sai a, b, c, d -->
+          </div>
+
+          <!-- Khung giải thích chữ in nghiêng khi học sinh chọn sai -->
+          <div id="explanation-box" class="hidden mt-5 p-4 rounded-2xl bg-amber-50 border-2 border-[#F58A13] shadow-[0_4px_0_#F58A13]">
+            <!-- Nội dung giải thích sẽ hiển thị ở đây -->
+          </div>
+
+          <!-- Thanh điều hướng dưới cùng -->
+          <div class="mt-7 pt-4 border-t border-[#082B62]/15 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm font-bold text-[#082B62]/75">
+              Phiếu học tập Tin học 12 • Lượt <span id="card-attempt-num">1</span>
+            </div>
+
+            <button
+              id="btn-next-question"
+              type="button"
+              disabled
+              class="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[#579B16] to-[#008C89] text-white font-extrabold text-sm sm:text-base uppercase tracking-wide paper-btn flex items-center justify-center gap-2"
+            >
+              <span id="btn-next-text">CÂU TIẾP THEO</span>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 3: TỔNG KẾT KẾT QUẢ ==================== -->
+    <section id="screen-result" class="hidden animate-pop-in">
+      <div class="paper-layer-stack max-w-2xl mx-auto">
+        <div class="paper-card p-6 sm:p-10 bg-white border-t-8 border-[#579B16]">
+          <!-- Huy hiệu kết quả 3D -->
+          <div class="text-center mb-6">
+            <div id="result-icon-wrap" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-[#F8F6EF] border-2 border-[#62D6E8] shadow-[0_6px_0_#075AA4] mb-4 miniature-float">
+              <!-- Icon SVG động theo kết quả -->
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black uppercase embossed-title">
+              KẾT QUẢ PHIẾU HỌC TẬP
+            </h2>
+            <p class="mt-1 text-sm sm:text-base font-bold text-[#075AA4]">
+              Bài 9. Tạo danh sách, bảng — Tin học 12
+            </p>
+          </div>
+
+          <!-- Thông tin học sinh & Số lượt để giáo viên theo dõi -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#F8F6EF] border-2 border-[#075AA4] shadow-[0_4px_0_#075AA4] mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
+              <div class="p-2.5 rounded-xl bg-white border border-[#62D6E8]">
+                <p class="text-xs font-bold uppercase text-gray-500">Họ và tên học sinh</p>
+                <p id="res-name" class="text-base sm:text-lg font-black text-[#082B62] mt-0.5 break-words">—</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-[#62D6E8]">
+                <p class="text-xs font-bold uppercase text-gray-500">Lớp</p>
+                <p id="res-class" class="text-base sm:text-lg font-black text-[#008C89] mt-0.5">—</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-[#F58A13]">
+                <p class="text-xs font-bold uppercase text-gray-500">Số lượt làm bài</p>
+                <p class="text-base sm:text-lg font-black text-[#F58A13] mt-0.5">Lượt #<span id="res-attempt">1</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badge trạng thái gửi kết quả lên Google Sheet -->
+          <div id="sheet-sync-box" class="mb-6 p-3.5 rounded-2xl bg-[#F2F8FD] border-2 border-[#62D6E8] flex flex-wrap items-center justify-between gap-2.5">
+            <p id="sheet-sync-status" class="text-xs sm:text-sm font-bold text-[#082B62]">
+              ℹ️ Chế độ luyện tập (Chưa gắn link Google Sheet).
+            </p>
+            <button
+              type="button"
+              id="btn-resend-sheet"
+              onclick="window.sendResultToGoogleSheet && window.sendResultToGoogleSheet(true)"
+              class="hidden px-3.5 py-1.5 rounded-xl bg-[#075AA4] hover:bg-[#082B62] text-white text-xs font-extrabold shadow-sm transition cursor-pointer"
+            >
+              Gửi lại kết quả
+            </button>
+          </div>
+
+          <!-- Thống kê số câu đạt được -->
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="p-3.5 rounded-2xl bg-[#075AA4] text-white text-center embossed-badge">
+              <p class="text-xs font-bold uppercase opacity-90">Đã hoàn thành</p>
+              <p class="text-xl sm:text-2xl font-black mt-1"><span id="res-done">18</span>/18</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#579B16] text-white text-center embossed-badge">
+              <p class="text-xs font-bold uppercase opacity-90">Số câu đúng</p>
+              <p class="text-xl sm:text-2xl font-black mt-1" id="res-correct">0</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F58A13] text-white text-center embossed-badge">
+              <p class="text-xs font-bold uppercase opacity-90">Số câu sai</p>
+              <p class="text-xl sm:text-2xl font-black mt-1" id="res-wrong">0</p>
+            </div>
+          </div>
+
+          <!-- Lời chúc mừng hoặc động viên ngắn gọn căn cứ vào số câu đạt được -->
+          <div id="result-message-box" class="p-5 rounded-2xl border-2 mb-7 text-center">
+            <p id="result-headline" class="text-lg sm:text-xl font-black mb-1.5"></p>
+            <p id="result-subtext" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+          </div>
+
+          <!-- Chữ ký giáo viên & Nút Làm lại bài (xáo trộn câu) -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-gray-200">
+            <div class="text-center sm:text-left">
+              <p class="text-xs font-bold text-gray-500 uppercase">Giáo viên phụ trách</p>
+              <p class="artistic-teacher text-2xl text-[#082B62]">GV. Nguyễn Tiên</p>
+            </div>
+
+            <button
+              id="btn-retry"
+              type="button"
+              class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#F58A13] to-[#e07200] text-white font-black text-base uppercase tracking-wide paper-btn flex items-center justify-center gap-2.5"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>LÀM LẠI BÀI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL CẤU HÌNH GOOGLE SHEET URL CHO GIÁO VIÊN -->
+  <div id="sheet-config-modal" class="hidden fixed inset-0 z-50 bg-[#082B62]/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="paper-card max-w-lg w-full p-5 sm:p-7 bg-white border-t-8 border-[#008C89] animate-pop-in">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-200">
+        <h3 class="text-lg sm:text-xl font-black text-[#082B62] flex items-center gap-2">
+          <span>⚙️</span>
+          <span>Cấu hình Google Sheet lưu điểm</span>
+        </h3>
+        <button
+          type="button"
+          onclick="window.closeSheetConfigModal && window.closeSheetConfigModal()"
+          class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-red-100 text-gray-600 hover:text-red-600 font-black flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-[#242424]">
+        <p class="font-semibold text-[#075AA4]">
+          Dán đường dẫn Web App của Google Apps Script (kết thúc bằng <code class="code-font bg-gray-100 px-1 rounded">/exec</code>) để tự động lưu kết quả học sinh:
+        </p>
+        <input
+          type="url"
+          id="sheet-url-input"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F6EF] border-2 border-[#075AA4]/40 focus:border-[#075AA4] focus:outline-none code-font text-xs sm:text-sm text-[#242424]"
+        />
+        <p id="sheet-config-note" class="text-[11px] sm:text-xs italic text-gray-600">
+          Lưu ý: Nếu giáo viên đã dán sẵn link vào hằng số GOOGLE_SCRIPT_URL trong mã nguồn thì hệ thống sẽ ưu tiên link đó.
+        </p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="window.closeSheetConfigModal && window.closeSheetConfigModal()"
+            class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-[#242424] font-bold cursor-pointer"
+          >
+            Đóng
+          </button>
+          <button
+            type="button"
+            onclick="window.saveSheetConfig && window.saveSheetConfig()"
+            class="px-5 py-2 rounded-xl bg-[#008C89] hover:bg-[#082B62] text-white font-extrabold shadow-sm cursor-pointer"
+          >
+            Lưu cấu hình
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       0. CẤU HÌNH GOOGLE SHEET (DÁN LINK WEB APP GOOGLE APPS SCRIPT VÀO ĐÂY)
+       ========================================================================= -->
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxScnGjhip4MtBSwNdJH-eJvyy-_1Smx0ILLvMYdRkV19IjHMgda1n8Ys3HGdJq4FVlJA/exec"; // <--- DÁN LINK WEB APP GOOGLE APPS SCRIPT (/exec) VÀO ĐÂY --->
+    const STORAGE_SHEET_KEY = "tin12_bai9_google_sheet_url";
+
+    /* =========================================================================
+       1. DỮ LIỆU 18 CÂU HỎI BÀI 9: TẠO DANH SÁCH, BẢNG (GIỮ NGUYÊN NỘI DUNG)
+       ========================================================================= */
+    const PART1_QUESTIONS = [
+      {
+        id: "p1_q1",
+        part: "Phần I",
+        title: "Câu 1. Cặp thẻ HTML nào được dùng để tạo danh sách có thứ tự?",
+        options: {
+          A: "<ul> và </ul>",
+          B: "<ol> và </ol>",
+          C: "<dl> và </dl>",
+          D: "<li> và </li>"
+        },
+        answer: "B",
+        explain: "Thẻ <ol> (Ordered List) dùng để tạo danh sách có thứ tự, còn <ul> tạo danh sách không có thứ tự."
+      },
+      {
+        id: "p1_q2",
+        part: "Phần I",
+        title: "Câu 2. Thuộc tính start=\"5\" đặt trong thẻ <ol> có tác dụng gì?",
+        options: {
+          A: "Giới hạn danh sách chỉ hiển thị tối đa 5 mục",
+          B: "Thụt lề đầu dòng của danh sách vào 5 kí tự",
+          C: "Đặt giá trị đánh số bắt đầu của danh sách từ 5",
+          D: "Tạo khoảng cách giữa các mục là 5 điểm ảnh"
+        },
+        answer: "C",
+        explain: "Thuộc tính start=\"5\" trên <ol> quy định số thứ tự bắt đầu của mục đầu tiên là 5."
+      },
+      {
+        id: "p1_q3",
+        part: "Phần I",
+        title: "Câu 3. Để đổi kí hiệu đầu dòng của danh sách không có thứ tự thành hình vuông đặc, giá trị nào của list-style-type trong thuộc tính style được sử dụng?",
+        options: {
+          A: "disc",
+          B: "Circle",
+          C: "none",
+          D: "square"
+        },
+        answer: "D",
+        explain: "Giá trị square của list-style-type hiển thị kí hiệu đầu dòng dạng hình vuông đặc (disc là chấm tròn đặc)."
+      },
+      {
+        id: "p1_q4",
+        part: "Phần I",
+        title: "Câu 4. Trong danh sách mô tả tạo bởi <dl>, cặp thẻ nào dùng để xác định nội dung mô tả chi tiết cho mục?",
+        options: {
+          A: "<dd> và </dd>",
+          B: "<dt> và </dt>",
+          C: "<li> và </li>",
+          D: "<td> và </td>"
+        },
+        answer: "A",
+        explain: "Trong <dl>, thẻ <dt> chứa thuật ngữ/mục cần mô tả, còn <dd> chứa phần mô tả chi tiết tương ứng."
+      },
+      {
+        id: "p1_q5",
+        part: "Phần I",
+        title: "Câu 5. Để tạo danh sách lồng nhau đúng chuẩn HTML, cần đặt danh sách con ở vị trí nào?",
+        options: {
+          A: "Ngay phía trên thẻ mở <ol> hoặc <ul> của danh sách cha",
+          B: "Bên trong cặp thẻ <li> và </li> của mục danh sách cha",
+          C: "Ngay phía dưới thẻ đóng </ol> hoặc </ul> của danh sách cha",
+          D: "Bên trong thẻ <head> của trang web"
+        },
+        answer: "B",
+        explain: "Danh sách lồng nhau (<ol> hoặc <ul>) phải đặt bên trong cặp thẻ <li>...</li> của mục danh sách cha."
+      },
+      {
+        id: "p1_q6",
+        part: "Phần I",
+        title: "Câu 6. Thẻ nào được dùng để tạo một hàng trong bảng HTML?",
+        options: {
+          A: "<table>",
+          B: "<td>",
+          C: "<th>",
+          D: "<tr>"
+        },
+        answer: "D",
+        explain: "Thẻ <tr> (Table Row) dùng để tạo một hàng ngang trong bảng HTML."
+      },
+      {
+        id: "p1_q7",
+        part: "Phần I",
+        title: "Câu 7. Sự khác biệt chính giữa thẻ <th> và thẻ <td> trong bảng HTML là gì?",
+        options: {
+          A: "<th> tạo ô tiêu đề thường in đậm và căn giữa mặc định, <td> tạo ô dữ liệu thường",
+          B: "<th> chỉ dùng được ở hàng cuối cùng của bảng, <td> dùng ở hàng đầu tiên",
+          C: "<th> dùng để gộp các cột, <td> dùng để gộp các hàng",
+          D: "<th> tạo đường viền cho bảng, <td> tạo tiêu đề cho toàn bộ bảng"
+        },
+        answer: "A",
+        explain: "Thẻ <th> (Table Header) tạo ô tiêu đề (mặc định in đậm, căn giữa), còn <td> (Table Data) tạo ô dữ liệu."
+      },
+      {
+        id: "p1_q8",
+        part: "Phần I",
+        title: "Câu 8. Vị trí đúng để đặt thẻ <caption> nhằm tạo tiêu đề cho bảng HTML là gì?",
+        options: {
+          A: "Ngay trước thẻ mở <table>",
+          B: "Bên trong thẻ <tr> đầu tiên của bảng",
+          C: "Ngay sau thẻ <table> và trước thẻ <tr> đầu tiên",
+          D: "Ngay sau thẻ đóng </table>"
+        },
+        answer: "C",
+        explain: "Thẻ <caption> đặt ngay sau thẻ mở <table> (và trước các hàng <tr>/nhóm hàng) để tạo tiêu đề cho bảng."
+      },
+      {
+        id: "p1_q9",
+        part: "Phần I",
+        title: "Câu 9. Thuộc tính nào của <th> hoặc <td> dùng để gộp nhiều cột liền kề thành một ô?",
+        options: {
+          A: "rowspan",
+          B: "colspan",
+          C: "merge",
+          D: "span"
+        },
+        answer: "B",
+        explain: "Thuộc tính colspan dùng để gộp nhiều cột liền kề theo chiều ngang thành một ô."
+      },
+      {
+        id: "p1_q10",
+        part: "Phần I",
+        title: "Câu 10. Khi thiết lập kích thước bảng hoặc ô bằng thuộc tính style, vì sao nên ưu tiên đơn vị % thay vì px trong nhiều trường hợp?",
+        options: {
+          A: "Vì đơn vị px không được hỗ trợ trong thẻ <table>",
+          B: "Vì đơn vị % tự động tạo đường viền đôi cho bảng",
+          C: "Vì % giúp kích thước co giãn linh hoạt theo khung chứa và màn hình thiết bị",
+          D: "Vì đơn vị % bắt buộc phải dùng khi bảng có nhiều hơn 3 cột"
+        },
+        answer: "C",
+        explain: "Đơn vị % tính theo kích thước vùng chứa nên giúp bảng/ô co giãn linh hoạt trên nhiều kích thước màn hình."
+      },
+      {
+        id: "p1_q11",
+        part: "Phần I",
+        title: "Câu 11. Khi dùng thuộc tính border trong style để tạo khung cho bảng, cấu trúc cú pháp chuẩn gồm các thành phần nào?",
+        options: {
+          A: "Độ dày theo px, kiểu viền, và tùy chọn màu viền",
+          B: "Tên phông chữ, cỡ chữ, và khoảng cách lề",
+          C: "Số hàng của bảng, số cột của bảng, và tiêu đề bảng",
+          D: "Giá trị gộp hàng, giá trị gộp cột, và màu nền"
+        },
+        answer: "A",
+        explain: "Cú pháp CSS border gồm độ dày (ví dụ 1px), kiểu viền (ví dụ solid) và màu viền (tùy chọn)."
+      },
+      {
+        id: "p1_q12",
+        part: "Phần I",
+        title: "Câu 12. Một ô dữ liệu cần gộp 2 hàng theo chiều dọc thì dùng thuộc tính và giá trị nào?",
+        options: {
+          A: "colspan=\"2\"",
+          B: "rowspan=\"2\"",
+          C: "rows=\"2\"",
+          D: "height=\"2\""
+        },
+        answer: "B",
+        explain: "Thuộc tính rowspan=\"2\" dùng để gộp 2 hàng liền kề theo chiều dọc thành một ô."
+      },
+      {
+        id: "p1_q13",
+        part: "Phần I",
+        title: "Câu 13. Cho đoạn mã HTML sau. Khi mở trên trình duyệt, hai mục trong danh sách được đánh số thứ tự như thế nào?",
+        code: `<ol start="4">
+  <li>Tiết mục tốp ca</li>
+  <li>Tiết mục múa</li>
+</ol>`,
+        options: {
+          A: "Đánh số 4 và 5",
+          B: "Đánh số 1 và 2",
+          C: "Đánh số 4 và 4",
+          D: "Hiển thị dấu chấm tròn, không đánh số"
+        },
+        answer: "A",
+        explain: "Danh sách <ol start=\"4\"> bắt đầu từ 4 nên mục thứ nhất là 4 và mục thứ hai là 5."
+      },
+      {
+        id: "p1_q14",
+        part: "Phần I",
+        title: "Câu 14. Cho đoạn mã tạo bảng HTML sau. Ô \"Kết quả\" sẽ trải rộng qua bao nhiêu cột của bảng?",
+        code: `<table>
+  <tr>
+    <th colspan="3">Kết quả</th>
+  </tr>
+  <tr>
+    <td>Tổ 1</td><td>Trang web</td><td>9</td>
+  </tr>
+</table>`,
+        options: {
+          A: "1 cột",
+          B: "2 cột",
+          C: "3 cột",
+          D: "4 cột"
+        },
+        answer: "C",
+        explain: "Thuộc tính colspan=\"3\" giúp ô tiêu đề \"Kết quả\" trải rộng qua 3 cột."
+      },
+      {
+        id: "p1_q15",
+        part: "Phần I",
+        title: "Câu 15. Cho đoạn mã tạo bảng HTML sau. Ô \"Lớp 12A1\" được gộp theo chiều nào và gộp bao nhiêu ô?",
+        code: `<table>
+  <tr>
+    <td rowspan="2">Lớp 12A1</td>
+    <td>Tốp ca</td>
+  </tr>
+  <tr>
+    <td>Múa dân gian</td>
+  </tr>
+</table>`,
+        options: {
+          A: "Gộp 2 cột theo chiều ngang",
+          B: "Gộp 2 hàng theo chiều dọc",
+          C: "Gộp 3 hàng theo chiều dọc",
+          D: "Không gộp ô nào vì thiếu thẻ <th>"
+        },
+        answer: "B",
+        explain: "Thuộc tính rowspan=\"2\" trên thẻ <td> gộp 2 hàng theo chiều dọc."
+      }
+    ];
+
+    const PART2_QUESTIONS = [
+      {
+        id: "p2_q1",
+        part: "Phần II: Đúng/Sai",
+        title: "Câu 1. Bạn Minh tạo trang web giới thiệu quy trình 3 bước làm báo cáo thực hành bằng danh sách có thứ tự, đồng thời tạo mục từ vựng chuyên ngành bằng danh sách mô tả. Sau khi hoàn thiện mã HTML, Minh trao đổi với nhóm về cấu trúc thẻ đã sử dụng. Xét 4 nhận định sau:",
+        items: [
+          {
+            key: "a",
+            label: "a) Dùng thẻ <ol> là phù hợp để trình bày quy trình có thứ tự bước.",
+            answer: true,
+            explain: "Đúng vì quy trình có thứ tự các bước cần đánh số thứ tự nên dùng <ol>."
+          },
+          {
+            key: "b",
+            label: "b) Dùng thẻ <ul> sẽ tự động đánh số thứ tự 1, 2, 3 cho các bước.",
+            answer: false,
+            explain: "Sai vì thẻ <ul> tạo danh sách không có thứ tự (dấu đầu dòng), còn đánh số thứ tự là thẻ <ol>."
+          },
+          {
+            key: "c",
+            label: "c) Danh sách mô tả phù hợp để trình bày thuật ngữ kèm giải thích.",
+            answer: true,
+            explain: "Đúng vì danh sách mô tả (<dl>, <dt>, <dd>) chuyên dùng trình bày các cặp mục/thuật ngữ và nội dung mô tả."
+          },
+          {
+            key: "d",
+            label: "d) Có thể lồng danh sách bên trong một mục danh sách khác.",
+            answer: true,
+            explain: "Đúng vì HTML cho phép đặt một danh sách con bên trong thẻ <li> của danh sách cha."
+          }
+        ]
+      },
+      {
+        id: "p2_q2",
+        part: "Phần II: Đúng/Sai",
+        title: "Câu 2. Lan lập bảng điểm kiểm tra thường xuyên của tổ trên trang web và thêm tiêu đề cho bảng bằng các thẻ tạo bảng cơ bản trong HTML. Khi kiểm tra hiển thị trên trình duyệt, Lan đưa ra các nhận xét về vai trò từng thẻ. Xét 4 nhận định sau:",
+        items: [
+          {
+            key: "a",
+            label: "a) Thẻ <table> dùng để tạo bảng, còn thẻ <tr> dùng để tạo từng hàng.",
+            answer: true,
+            explain: "Đúng vì <table> khai báo bảng và mỗi <tr> tạo một hàng ngang trong bảng."
+          },
+          {
+            key: "b",
+            label: "b) Thẻ <caption> đặt ngay sau <table> và trước <tr> đầu tiên để tạo tiêu đề bảng.",
+            answer: true,
+            explain: "Đúng vì <caption> đặt ngay sau thẻ mở <table> để hiển thị tiêu đề của bảng."
+          },
+          {
+            key: "c",
+            label: "c) Thẻ <th> luôn tạo ô dữ liệu bình thường giống hệt thẻ <td>.",
+            answer: false,
+            explain: "Sai vì <th> tạo ô tiêu đề (mặc định in đậm, căn giữa), còn <td> tạo ô dữ liệu thông thường."
+          },
+          {
+            key: "d",
+            label: "d) Thuộc tính colspan dùng để gộp các cột.",
+            answer: true,
+            explain: "Đúng vì colspan dùng để gộp các cột liền kề theo chiều ngang."
+          }
+        ]
+      },
+      {
+        id: "p2_q3",
+        part: "Phần II: Đúng/Sai",
+        title: "Câu 3. Khoa thiết kế thời khóa biểu lớp học bằng bảng HTML và chỉnh kích thước hiển thị cho phù hợp với nhiều kích cỡ màn hình khác nhau. Xét 4 nhận định sau:",
+        items: [
+          {
+            key: "a",
+            label: "a) Thuộc tính rowspan dùng để gộp các hàng.",
+            answer: true,
+            explain: "Đúng vì rowspan dùng để gộp các hàng liền kề theo chiều dọc."
+          },
+          {
+            key: "b",
+            label: "b) Có thể đặt thuộc tính style để điều chỉnh kích thước bảng và ô.",
+            answer: true,
+            explain: "Đúng vì thuộc tính style (với width, height, border...) có thể dùng cho bảng và các ô."
+          },
+          {
+            key: "c",
+            label: "c) Dùng đơn vị px giúp kích thước thích ứng linh hoạt theo vùng chứa.",
+            answer: false,
+            explain: "Sai vì đơn vị px là kích thước cố định; đơn vị % mới giúp kích thước co giãn linh hoạt theo vùng chứa."
+          },
+          {
+            key: "d",
+            label: "d) Trong danh sách có thứ tự <ol>, thuộc tính start chỉ nhận giá trị số âm.",
+            answer: false,
+            explain: "Sai vì thuộc tính start của <ol> nhận giá trị số nguyên (thường dùng số nguyên dương như 1, 4, 5...)."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. PHA MÀU NỀN CÁC CÂU HỎI (ĐA DẠNG, NHẸ NHÀNG, KHÔNG ĐƠN ĐIỆU)
+       ========================================================================= */
+    const QUESTION_BG_PALETTE = [
+      { bg: "#FFFDF7", border: "#075AA4" },
+      { bg: "#F3FAFF", border: "#008C89" },
+      { bg: "#F4FBF7", border: "#579B16" },
+      { bg: "#FFF9F2", border: "#F58A13" },
+      { bg: "#F2FCFE", border: "#082B62" },
+      { bg: "#FAF8FF", border: "#075AA4" }
+    ];
+
+    /* =========================================================================
+       3. TRẠNG THÁI ỨNG DỤNG & CHỐNG GỬI TRÙNG THEO TỪNG LƯỢT LÀM BÀI
+       ========================================================================= */
+    const state = {
+      studentName: "",
+      studentClass: "",
+      attemptCount: 1, // Mỗi lần mở lại ứng dụng bắt đầu từ 1; nhấn LÀM LẠI BÀI tăng lên
+      questions: [],
+      currentIndex: 0,
+      answers: {}, // { questionId: { done: bool, isCorrect: bool, selectedOption?: string, tfAnswers?: { a: bool, b: bool, c: bool, d: bool }, tfEvaluated?: { a: bool, b: bool, c: bool, d: bool } } }
+      submittedAttempts: {}, // Khóa chống gửi trùng 2 lần trong cùng 1 lượt làm bài: { "attempt_1": true }
+      isSendingSheet: false
+    };
+
+    /* =========================================================================
+       4. ÂM THANH PHẢN HỒI ĐÚNG / SAI BẰNG WEB AUDIO API (TO, RÕ RÀNG)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSound(type) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      try {
+        const now = ctx.currentTime;
+        if (type === "correct") {
+          // Hợp âm sáng rõ ràng (C5 -> E5 -> G5)
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.32, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.3);
+          });
+        } else if (type === "wrong") {
+          // Âm báo sai trầm, dứt khoát (2 nốt hạ tông)
+          const notes = [260, 185];
+          notes.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.12 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.24);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.26);
+          });
+        }
+      } catch (e) {
+        // Bỏ qua lỗi âm thanh nếu trình duyệt chặn
+      }
+    }
+
+    /* =========================================================================
+       5. XÁO TRỘN CÂU HỎI: GIỮ 15 CÂU PHẦN I Ở ĐẦU, 3 CÂU PHẦN II Ở CUỐI
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function buildQuestionSet(shouldShuffle) {
+      const p1 = shouldShuffle ? shuffleArray(PART1_QUESTIONS) : PART1_QUESTIONS.slice();
+      const p2 = shouldShuffle ? shuffleArray(PART2_QUESTIONS) : PART2_QUESTIONS.slice();
+      return p1.concat(p2);
+    }
+
+    /* =========================================================================
+       6. CẬP NHẬT SỐ LƯỢT & THỐNG KÊ TRỰC TIẾP
+       ========================================================================= */
+    function updateAttemptDisplays() {
+      const topEl = document.getElementById("attempt-counter-top");
+      const introEl = document.getElementById("intro-attempt-num");
+      const quizEl = document.getElementById("quiz-attempt-num");
+      const cardEl = document.getElementById("card-attempt-num");
+      const resEl = document.getElementById("res-attempt");
+
+      if (topEl) topEl.textContent = String(state.attemptCount);
+      if (introEl) introEl.textContent = String(state.attemptCount);
+      if (quizEl) quizEl.textContent = String(state.attemptCount);
+      if (cardEl) cardEl.textContent = String(state.attemptCount);
+      if (resEl) resEl.textContent = String(state.attemptCount);
+
+      const tagEl = document.getElementById("header-student-tag");
+      if (tagEl && state.studentName) {
+        tagEl.textContent = state.studentName + " - " + state.studentClass;
+        tagEl.classList.remove("hidden");
+      }
+    }
+
+    function calculateDetailedStats() {
+      let completedQuestions = 0;
+      let correctQuestions = 0;
+      let wrongQuestions = 0;
+
+      // Đếm chi tiết từng ý/câu cho phần tổng hợp số câu đúng/tổng câu:
+      // 15 câu Phần I + (3 câu Phần II x 4 ý = 12 ý) => tổng 27 đơn vị đánh giá
+      let totalCorrectUnits = 0;
+      const totalUnits = PART1_QUESTIONS.length + PART2_QUESTIONS.length * 4;
+
+      state.questions.forEach(function (q) {
+        const ans = state.answers[q.id];
+        if (!ans) return;
+
+        if (q.items) {
+          // Câu hỏi Đúng/Sai (4 ý a, b, c, d)
+          const tfAns = ans.tfAnswers || {};
+          const keys = ["a", "b", "c", "d"];
+          const answeredCount = keys.filter(function (k) {
+            return typeof tfAns[k] === "boolean";
+          }).length;
+
+          q.items.forEach(function (item) {
+            if (typeof tfAns[item.key] === "boolean" && tfAns[item.key] === item.answer) {
+              totalCorrectUnits++;
+            }
+          });
+
+          if (answeredCount === 4) {
+            completedQuestions++;
+            const allRight = q.items.every(function (item) {
+              return tfAns[item.key] === item.answer;
+            });
+            if (allRight) {
+              correctQuestions++;
+            } else {
+              wrongQuestions++;
+            }
+          }
+        } else {
+          // Câu hỏi Trắc nghiệm nhiều phương án lựa chọn
+          if (ans.done) {
+            completedQuestions++;
+            if (ans.isCorrect) {
+              correctQuestions++;
+              totalCorrectUnits++;
+            } else {
+              wrongQuestions++;
+            }
+          }
+        }
+      });
+
+      return {
+        completedQuestions: completedQuestions,
+        correctQuestions: correctQuestions,
+        wrongQuestions: wrongQuestions,
+        totalCorrectUnits: totalCorrectUnits,
+        totalUnits: totalUnits,
+        soCauDungTongCau: totalCorrectUnits + "/" + totalUnits
+      };
+    }
+
+    function updateStatsUI() {
+      const stats = calculateDetailedStats();
+      const doneEl = document.getElementById("stat-done");
+      const correctEl = document.getElementById("stat-correct");
+      const wrongEl = document.getElementById("stat-wrong");
+      const progressBar = document.getElementById("progress-bar");
+
+      if (doneEl) doneEl.textContent = String(stats.completedQuestions);
+      if (correctEl) correctEl.textContent = String(stats.correctQuestions);
+      if (wrongEl) wrongEl.textContent = String(stats.wrongQuestions);
+
+      if (progressBar && state.questions.length > 0) {
+        const pct = Math.max(5.5, (stats.completedQuestions / state.questions.length) * 100);
+        progressBar.style.width = pct.toFixed(1) + "%";
+      }
+    }
+
+    /* =========================================================================
+       7. HIỂN THỊ TỪNG CÂU HỎI (PHẦN I TRẮC NGHIỆM & PHẦN II ĐÚNG/SAI)
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      const card = document.getElementById("question-card");
+      const palette = QUESTION_BG_PALETTE[state.currentIndex % QUESTION_BG_PALETTE.length];
+      if (card) {
+        card.style.backgroundColor = palette.bg;
+        card.style.borderTop = "6px solid " + palette.border;
+      }
+
+      const numBadge = document.getElementById("q-number-badge");
+      const partBadge = document.getElementById("q-part-badge");
+      const contentEl = document.getElementById("question-content");
+      const optionsEl = document.getElementById("options-container");
+      const explainBox = document.getElementById("explanation-box");
+      const nextBtn = document.getElementById("btn-next-question");
+      const nextText = document.getElementById("btn-next-text");
+
+      if (numBadge) {
+        numBadge.textContent = "Câu " + (state.currentIndex + 1) + " / " + state.questions.length;
+      }
+      if (partBadge) {
+        partBadge.textContent = q.items ? "Phần II: Câu trắc nghiệm đúng/sai" : "Phần I: Câu trắc nghiệm nhiều phương án lựa chọn";
+        partBadge.style.backgroundColor = q.items ? "#F58A13" : "#008C89";
+      }
+
+      if (nextText) {
+        nextText.textContent = state.currentIndex === state.questions.length - 1 ? "XEM KẾT QUẢ" : "CÂU TIẾP THEO";
+      }
+
+      // Nội dung câu hỏi + đoạn mã HTML (nếu có)
+      let htmlContent = `<h2 class="text-base sm:text-xl font-extrabold text-[#082B62] leading-relaxed">${escapeHtml(q.title)}</h2>`;
+      if (q.code) {
+        htmlContent += `
+          <pre class="code-font text-xs sm:text-sm p-3.5 sm:p-4 rounded-2xl bg-[#082B62] text-[#F8F6EF] overflow-x-auto border-2 border-[#62D6E8] shadow-inner leading-relaxed"><code>${escapeHtml(q.code)}</code></pre>
+        `;
+      }
+      if (contentEl) contentEl.innerHTML = htmlContent;
+
+      if (!state.answers[q.id]) {
+        state.answers[q.id] = {
+          done: false,
+          isCorrect: false,
+          selectedOption: null,
+          tfAnswers: {}
+        };
+      }
+
+      const currentAns = state.answers[q.id];
+
+      if (q.items) {
+        // ----- PHẦN II: ĐÚNG / SAI (CHẤM NGAY TỪNG Ý a, b, c, d, KHÔNG CẦN NÚT KIỂM TRA) -----
+        if (explainBox) {
+          explainBox.classList.add("hidden");
+          explainBox.innerHTML = "";
+        }
+
+        let itemsHtml = "";
+        q.items.forEach(function (item) {
+          const chosenVal = currentAns.tfAnswers ? currentAns.tfAnswers[item.key] : undefined;
+          const isAnswered = typeof chosenVal === "boolean";
+          const isItemCorrect = isAnswered && chosenVal === item.answer;
+
+          const trueBtnClass = isAnswered && chosenVal === true
+            ? (item.answer === true
+              ? "bg-[#579B16] text-white border-[#579B16] shadow-[0_3px_0_#3b6d0c]"
+              : "bg-red-600 text-white border-red-600 shadow-[0_3px_0_#991b1b]")
+            : "bg-white text-[#082B62] border-[#075AA4]/40 hover:border-[#075AA4]";
+
+          const falseBtnClass = isAnswered && chosenVal === false
+            ? (item.answer === false
+              ? "bg-[#579B16] text-white border-[#579B16] shadow-[0_3px_0_#3b6d0c]"
+              : "bg-red-600 text-white border-red-600 shadow-[0_3px_0_#991b1b]")
+            : "bg-white text-[#082B62] border-[#075AA4]/40 hover:border-[#075AA4]";
+
+          const rowBorder = !isAnswered
+            ? "border-[#E2DFD5] bg-white"
+            : (isItemCorrect ? "border-[#579B16] bg-[#EEF8E6]/70" : "border-red-400 bg-[#FEECEC]/70");
+
+          itemsHtml += `
+            <div class="p-3.5 sm:p-4 rounded-2xl border-2 ${rowBorder} shadow-sm transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm sm:text-base font-bold text-[#242424] leading-snug flex-1">
+                  ${escapeHtml(item.label)}
+                </p>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onclick="window.selectTF && window.selectTF('${q.id}', '${item.key}', true)"
+                    class="px-4 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition cursor-pointer ${trueBtnClass}"
+                  >
+                    Đúng
+                  </button>
+                  <button
+                    type="button"
+                    onclick="window.selectTF && window.selectTF('${q.id}', '${item.key}', false)"
+                    class="px-4 py-2 rounded-xl border-2 font-extrabold text-xs sm:text-sm transition cursor-pointer ${falseBtnClass}"
+                  >
+                    Sai
+                  </button>
+                </div>
+              </div>
+              ${isAnswered && !isItemCorrect ? `
+                <p class="mt-2.5 pt-2 border-t border-red-200 text-xs sm:text-sm text-red-800 italic">
+                  Giải thích: ${escapeHtml(item.explain)}
+                </p>
+              ` : ""}
+            </div>
+          `;
+        });
+
+        if (optionsEl) optionsEl.innerHTML = itemsHtml;
+
+        const allDone = q.items.every(function (it) {
+          return typeof (currentAns.tfAnswers && currentAns.tfAnswers[it.key]) === "boolean";
+        });
+        if (nextBtn) nextBtn.disabled = !allDone;
+      } else {
+        // ----- PHẦN I: TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN -----
+        let optHtml = "";
+        ["A", "B", "C", "D"].forEach(function (optKey) {
+          const optText = q.options[optKey];
+          let cardClasses = "option-card p-3.5 sm:p-4 flex items-start gap-3";
+          let badgeClasses = "w-8 h-8 rounded-xl bg-[#075AA4] text-white font-black text-sm flex items-center justify-center shrink-0";
+
+          if (currentAns.done) {
+            cardClasses += " locked";
+            if (optKey === q.answer) {
+              cardClasses += " correct";
+              badgeClasses = "w-8 h-8 rounded-xl bg-[#579B16] text-white font-black text-sm flex items-center justify-center shrink-0";
+            } else if (optKey === currentAns.selectedOption && optKey !== q.answer) {
+              cardClasses += " wrong";
+              badgeClasses = "w-8 h-8 rounded-xl bg-red-600 text-white font-black text-sm flex items-center justify-center shrink-0";
+            }
+          }
+
+          const clickAttr = currentAns.done ? "" : `onclick="window.selectMCQ && window.selectMCQ('${q.id}', '${optKey}')"`;
+          optHtml += `
+            <div ${clickAttr} class="${cardClasses}">
+              <span class="${badgeClasses}">${optKey}</span>
+              <span class="text-sm sm:text-base font-semibold text-[#242424] leading-snug pt-0.5">${escapeHtml(optText)}</span>
+            </div>
+          `;
+        });
+
+        if (optionsEl) optionsEl.innerHTML = optHtml;
+
+        if (explainBox) {
+          if (currentAns.done && !currentAns.isCorrect) {
+            explainBox.classList.remove("hidden");
+            explainBox.innerHTML = `
+              <p class="text-xs sm:text-sm font-bold text-[#082B62] mb-1">Chưa chính xác! Đáp án đúng là <strong>${escapeHtml(q.answer)}</strong>.</p>
+              <p class="text-xs sm:text-sm text-[#242424] italic leading-relaxed">${escapeHtml(q.explain)}</p>
+            `;
+          } else {
+            explainBox.classList.add("hidden");
+            explainBox.innerHTML = "";
+          }
+        }
+
+        if (nextBtn) nextBtn.disabled = !currentAns.done;
+      }
+
+      updateStatsUI();
+    }
+
+    function selectMCQ(questionId, chosenKey) {
+      const q = state.questions.find(function (item) { return item.id === questionId; });
+      if (!q || q.items) return;
+
+      const currentAns = state.answers[questionId];
+      if (!currentAns || currentAns.done) return;
+
+      const isRight = chosenKey === q.answer;
+      currentAns.done = true;
+      currentAns.selectedOption = chosenKey;
+      currentAns.isCorrect = isRight;
+
+      playSound(isRight ? "correct" : "wrong");
+      renderQuestion();
+    }
+
+    function selectTF(questionId, itemKey, chosenBool) {
+      const q = state.questions.find(function (item) { return item.id === questionId; });
+      if (!q || !q.items) return;
+
+      const targetItem = q.items.find(function (it) { return it.key === itemKey; });
+      if (!targetItem) return;
+
+      if (!state.answers[questionId]) {
+        state.answers[questionId] = { done: false, isCorrect: false, tfAnswers: {} };
+      }
+      const currentAns = state.answers[questionId];
+      if (!currentAns.tfAnswers) currentAns.tfAnswers = {};
+
+      currentAns.tfAnswers[itemKey] = chosenBool;
+
+      const isRight = chosenBool === targetItem.answer;
+      playSound(isRight ? "correct" : "wrong");
+
+      const allAnswered = q.items.every(function (it) {
+        return typeof currentAns.tfAnswers[it.key] === "boolean";
+      });
+      if (allAnswered) {
+        currentAns.done = true;
+        currentAns.isCorrect = q.items.every(function (it) {
+          return currentAns.tfAnswers[it.key] === it.answer;
+        });
+      }
+
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      const ans = state.answers[q.id];
+      if (!ans || !ans.done) return;
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResultScreen();
+      }
+    }
+
+    /* =========================================================================
+       8. LIÊN KẾT GOOGLE SHEET (CHỐNG GỬI TRÙNG MỖI LƯỢT CHỈ GỬI 1 LẦN DUY NHẤT)
+       ========================================================================= */
+    function getActiveGoogleScriptUrl() {
+      if (typeof GOOGLE_SCRIPT_URL === "string" && GOOGLE_SCRIPT_URL.trim() !== "") {
+        return GOOGLE_SCRIPT_URL.trim();
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_SHEET_KEY);
+        return saved ? saved.trim() : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatSubmissionTime(dateObj) {
+      const pad = function (n) { return n < 10 ? "0" + n : String(n); };
+      return (
+        pad(dateObj.getDate()) + "/" +
+        pad(dateObj.getMonth() + 1) + "/" +
+        dateObj.getFullYear() + " " +
+        pad(dateObj.getHours()) + ":" +
+        pad(dateObj.getMinutes()) + ":" +
+        pad(dateObj.getSeconds())
+      );
+    }
+
+    function updateSheetSyncUI(statusType, messageText, showResendBtn) {
+      const box = document.getElementById("sheet-sync-box");
+      const textEl = document.getElementById("sheet-sync-status");
+      const resendBtn = document.getElementById("btn-resend-sheet");
+
+      if (textEl) textEl.textContent = messageText;
+      if (resendBtn) {
+        if (showResendBtn) resendBtn.classList.remove("hidden");
+        else resendBtn.classList.add("hidden");
+      }
+
+      if (box) {
+        box.className = "mb-6 p-3.5 rounded-2xl border-2 flex flex-wrap items-center justify-between gap-2.5 ";
+        if (statusType === "success") {
+          box.className += "bg-[#EEF8E6] border-[#579B16]";
+        } else if (statusType === "error") {
+          box.className += "bg-[#FEECEC] border-red-400";
+        } else if (statusType === "sending") {
+          box.className += "bg-amber-50 border-[#F58A13]";
+        } else {
+          box.className += "bg-[#F2F8FD] border-[#62D6E8]";
+        }
+      }
+    }
+
+    function sendResultToGoogleSheet(forceResend) {
+      const targetUrl = getActiveGoogleScriptUrl();
+      if (!targetUrl) {
+        updateSheetSyncUI("idle", "ℹ️ Chế độ luyện tập (Chưa gắn link Google Sheet).", false);
+        return;
+      }
+
+      const attemptId = "attempt_" + state.attemptCount;
+      if (!forceResend && state.submittedAttempts[attemptId]) {
+        updateSheetSyncUI("success", "✅ Đã gửi kết quả lượt #" + state.attemptCount + " về Google Sheet.", true);
+        return;
+      }
+
+      if (state.isSendingSheet) {
+        return;
+      }
+
+      state.isSendingSheet = true;
+      updateSheetSyncUI("sending", "⏳ Đang gửi kết quả lên Google Sheet...", false);
+
+      const stats = calculateDetailedStats();
+      const params = new URLSearchParams({
+        thoiGian: formatSubmissionTime(new Date()),
+        hoTen: state.studentName,
+        lop: state.studentClass,
+        soLuot: String(state.attemptCount),
+        soCauDungTongCau: stats.soCauDungTongCau
+      });
+
+      fetch(targetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        body: params
+      })
+        .then(function () {
+          state.isSendingSheet = false;
+          state.submittedAttempts[attemptId] = true;
+          updateSheetSyncUI(
+            "success",
+            "✅ Đã lưu kết quả (" + stats.soCauDungTongCau + " - Lượt #" + state.attemptCount + ") lên Google Sheet.",
+            true
+          );
+        })
+        .catch(function () {
+          state.isSendingSheet = false;
+          updateSheetSyncUI(
+            "error",
+            "⚠️ Chưa gửi được lên Google Sheet. Nhấn \"Gửi lại kết quả\" để thử lại.",
+            true
+          );
+        });
+    }
+
+    function openSheetConfigModal() {
+      const modal = document.getElementById("sheet-config-modal");
+      const input = document.getElementById("sheet-url-input");
+      const note = document.getElementById("sheet-config-note");
+
+      if (input) {
+        try {
+          input.value = localStorage.getItem(STORAGE_SHEET_KEY) || "";
+        } catch (e) {
+          input.value = "";
+        }
+      }
+      if (note) {
+        if (typeof GOOGLE_SCRIPT_URL === "string" && GOOGLE_SCRIPT_URL.trim() !== "") {
+          note.textContent = "Đang có link mặc định trong mã nguồn (GOOGLE_SCRIPT_URL). Nếu để trống ô bên trên, hệ thống sẽ dùng link mặc định.";
+        } else {
+          note.textContent = "Chưa dán link vào GOOGLE_SCRIPT_URL trong mã nguồn. Bạn có thể dán link /exec tại đây để lưu tạm trên trình duyệt này.";
+        }
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSheetConfigModal() {
+      const modal = document.getElementById("sheet-config-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function saveSheetConfig() {
+      const input = document.getElementById("sheet-url-input");
+      try {
+        if (input) {
+          localStorage.setItem(STORAGE_SHEET_KEY, input.value.trim());
+        }
+      } catch (e) {
+        // Bỏ qua lỗi lưu trữ
+      }
+      closeSheetConfigModal();
+    }
+
+    /* =========================================================================
+       9. MÀN HÌNH TỔNG KẾT & PHÁO GIẤY CHÚC MỪNG
+       ========================================================================= */
+    function launchConfetti() {
+      const colors = ["#075AA4", "#62D6E8", "#008C89", "#F58A13", "#579B16"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        piece.style.animationDelay = (Math.random() * 0.5) + "s";
+        document.body.appendChild(piece);
+
+        setTimeout(function () {
+          if (piece && piece.parentNode) {
+            piece.parentNode.removeChild(piece);
+          }
+        }, 4500);
+      }
+    }
+
+    function showResultScreen() {
+      const stats = calculateDetailedStats();
+      const totalQ = state.questions.length;
+
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+
+      document.getElementById("res-name").textContent = state.studentName;
+      document.getElementById("res-class").textContent = state.studentClass;
+      document.getElementById("res-attempt").textContent = String(state.attemptCount);
+      document.getElementById("res-done").textContent = stats.completedQuestions + "/" + totalQ;
+      document.getElementById("res-correct").textContent = String(stats.correctQuestions);
+      document.getElementById("res-wrong").textContent = String(stats.wrongQuestions);
+
+      const iconWrap = document.getElementById("result-icon-wrap");
+      const msgBox = document.getElementById("result-message-box");
+      const headline = document.getElementById("result-headline");
+      const subtext = document.getElementById("result-subtext");
+
+      const ratio = stats.correctQuestions / totalQ;
+
+      if (ratio >= 0.8) {
+        msgBox.className = "p-5 rounded-2xl border-2 mb-7 text-center bg-[#EEF8E6] border-[#579B16] text-[#242424]";
+        headline.textContent = "Chúc mừng em làm bài rất xuất sắc!";
+        subtext.textContent = "Em nắm vững kiến thức tạo danh sách và bảng trong HTML. Tiếp tục phát huy nhé!";
+        if (iconWrap) {
+          iconWrap.innerHTML = `<span class="text-4xl">🏆</span>`;
+        }
+        launchConfetti();
+      } else if (ratio >= 0.5) {
+        msgBox.className = "p-5 rounded-2xl border-2 mb-7 text-center bg-[#F3FAFF] border-[#075AA4] text-[#242424]";
+        headline.textContent = "Làm tốt lắm! Em đã hoàn thành phiếu học tập.";
+        subtext.textContent = "Ôn lại các phần còn nhầm và nhấn Làm lại bài để đạt điểm cao hơn nhé!";
+        if (iconWrap) {
+          iconWrap.innerHTML = `<span class="text-4xl">🌟</span>`;
+        }
+      } else {
+        msgBox.className = "p-5 rounded-2xl border-2 mb-7 text-center bg-amber-50 border-[#F58A13] text-[#242424]";
+        headline.textContent = "Cố gắng lên em nhé!";
+        subtext.textContent = "Xem lại lời giải thích và nhấn Làm lại bài để rèn luyện thêm kiến thức Bài 9.";
+        if (iconWrap) {
+          iconWrap.innerHTML = `<span class="text-4xl">💪</span>`;
+        }
+      }
+
+      updateAttemptDisplays();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Gửi kết quả đúng 1 lần duy nhất cho lượt hiện tại
+      sendResultToGoogleSheet(false);
+    }
+
+    /* =========================================================================
+       10. KHỞI CHẠY & LÀM LẠI BÀI (TĂNG SỐ LƯỢT, ĐẢO CÂU GIỮ THỨ TỰ PHẦN)
+       ========================================================================= */
+    function startQuiz() {
+      const nameInput = document.getElementById("student-name");
+      const classInput = document.getElementById("student-class");
+      const errBox = document.getElementById("form-error");
+      const errText = document.getElementById("form-error-text");
+
+      const nameVal = nameInput ? nameInput.value.trim() : "";
+      const classVal = classInput ? classInput.value.trim() : "";
+
+      if (!nameVal || !classVal) {
+        if (errText) {
+          errText.textContent = !nameVal && !classVal
+            ? "Vui lòng nhập đầy đủ Họ và tên học sinh và Lớp trước khi bắt đầu!"
+            : (!nameVal ? "Vui lòng nhập Họ và tên học sinh!" : "Vui lòng nhập Lớp của học sinh!");
+        }
+        if (errBox) errBox.classList.remove("hidden");
+        if (!nameVal && nameInput) nameInput.focus();
+        else if (classInput) classInput.focus();
+        return;
+      }
+
+      if (errBox) errBox.classList.add("hidden");
+      getAudioContext();
+
+      state.studentName = nameVal;
+      state.studentClass = classVal;
+      state.questions = buildQuestionSet(false);
+      state.currentIndex = 0;
+      state.answers = {};
+
+      updateAttemptDisplays();
+
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function retryQuiz() {
+      getAudioContext();
+      state.attemptCount += 1;
+      // Đảo ngẫu nhiên nội bộ từng phần, giữ Phần I ở đầu và Phần II ở cuối
+      state.questions = buildQuestionSet(true);
+      state.currentIndex = 0;
+      state.answers = {};
+
+      updateAttemptDisplays();
+
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Xuất các hàm ra window để đảm bảo truy cập ổn định
+    window.startQuiz = startQuiz;
+    window.renderQuestion = renderQuestion;
+    window.selectMCQ = selectMCQ;
+    window.selectTF = selectTF;
+    window.nextQuestion = nextQuestion;
+    window.retryQuiz = retryQuiz;
+    window.showResultScreen = showResultScreen;
+    window.playSound = playSound;
+    window.openSheetConfigModal = openSheetConfigModal;
+    window.closeSheetConfigModal = closeSheetConfigModal;
+    window.saveSheetConfig = saveSheetConfig;
+    window.sendResultToGoogleSheet = sendResultToGoogleSheet;
+
+    document.addEventListener("DOMContentLoaded", function () {
+      updateAttemptDisplays();
+
+      const startForm = document.getElementById("start-form");
+      if (startForm) {
+        startForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          startQuiz();
+        });
+      }
+
+      const nextBtn = document.getElementById("btn-next-question");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          nextQuestion();
+        });
+      }
+
+      const retryBtn = document.getElementById("btn-retry");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", function () {
+          retryQuiz();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
